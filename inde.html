@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIT Muzaffarpur - Timetable (Tailwind CSS)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        // Optional: Extend Tailwind's default configuration if needed
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 p-4 sm:p-6 md:p-8">
+
+    <div class="max-w-7xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden">
+        <header class="p-6 text-center text-white bg-gradient-to-r from-purple-600 to-indigo-600">
+            <h1 class="text-xl sm:text-2xl font-semibold">Muzaffarpur Institute of Technology (MIT)</h1>
+            <h2 class="text-base sm:text-lg font-normal opacity-90">Department of Information Technology</h2>
+            <h3 class="text-sm sm:text-base font-normal opacity-80">B.Tech 4th Semester (Aug - Dec 2025)</h3>
+        </header>
+
+        <div class="p-4 border-b border-slate-200">
+            <fieldset>
+                <legend class="font-semibold mb-2 text-slate-700">View Schedule for:</legend>
+                <div id="group-filter" class="flex flex-wrap gap-3">
+                    <div>
+                        <input type="radio" id="groupAll" name="group" value="all" class="peer hidden" checked>
+                        <label for="groupAll" class="block cursor-pointer select-none rounded-full px-4 py-2 text-sm font-medium border border-slate-300 transition-colors peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600">All Groups</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="groupG1" name="group" value="g1" class="peer hidden">
+                        <label for="groupG1" class="block cursor-pointer select-none rounded-full px-4 py-2 text-sm font-medium border border-slate-300 transition-colors peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600">Group 1</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="groupG2" name="group" value="g2" class="peer hidden">
+                        <label for="groupG2" class="block cursor-pointer select-none rounded-full px-4 py-2 text-sm font-medium border border-slate-300 transition-colors peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600">Group 2</label>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="p-4 sm:p-6">
+            <div class="md:hidden space-y-4" id="mobile-timetable">
+                </div>
+
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse" id="desktop-timetable">
+                     <thead class="bg-slate-800 text-white text-xs uppercase">
+                        <tr>
+                            <th class="p-3 font-medium text-center">Day</th>
+                            <th class="p-3 font-medium text-center">10:00-11:00</th>
+                            <th class="p-3 font-medium text-center">11:00-12:00</th>
+                            <th class="p-3 font-medium text-center">12:00-1:00</th>
+                            <th class="p-3 font-medium text-center w-[5%]">1:00-2:00</th>
+                            <th class="p-3 font-medium text-center">2:00-5:00</th>
+                        </tr>
+                    </thead>
+                    <tbody class="align-middle">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- DATA SOURCE ---
+        const scheduleData = [
+            { day: 'MONDAY', slots: [
+                { time: '10:00-11:00', subject: 'Formal Language & Automata Theory', faculty: 'Mr. Ravi Ranjan', type: 'theory' },
+                { time: '11:00-12:00', subject: 'Human Resource Development & OB', faculty: 'Dr. Rajeev Ranjan', type: 'theory' },
+                { time: '12:00-1:00', subject: 'Database Management System', faculty: 'Mr. Bikash Kumar Chaurasia', type: 'theory' },
+                { time: '2:00-5:00', labs: [
+                    { group: 'g1', subject: 'COA Lab', faculty: 'Ms. Naincy Priya | IT Lab 1' },
+                    { group: 'g2', subject: 'Machine Learning Lab', faculty: 'Mr. Vijay Kumar | IT Lab 2' }
+                ]}
+            ]},
+            { day: 'TUESDAY', slots: [
+                { time: '10:00-11:00', subject: 'Computer Organization & Architecture', faculty: 'Ms. Naincy Priya', type: 'theory' },
+                { time: '11:00-12:00', subject: 'Machine Learning', faculty: 'Mr. Vijay Kumar', type: 'theory' },
+                { time: '12:00-1:00', subject: 'Formal Language & Automata Theory', faculty: 'Mr. Ravi Ranjan', type: 'theory' },
+                { time: '2:00-5:00', labs: [
+                    { group: 'g1', subject: 'DBMS Lab', faculty: 'Mr. Bikash Kumar Chaurasia | IT Lab 1' },
+                    { group: 'g2', subject: 'Machine Learning Lab', faculty: 'Mr. Vijay Kumar | IT Lab 2' }
+                ]}
+            ]},
+            { day: 'WEDNESDAY', slots: [
+                { time: '10:00-11:00', subject: 'Database Management System', faculty: 'Mr. Bikash Kumar Chaurasia', type: 'theory' },
+                { time: '11:00-12:00', subject: 'Human Resource Development & OB', faculty: 'Dr. Rajeev Ranjan', type: 'theory' },
+                { time: '12:00-1:00', subject: 'Formal Language & Automata Theory', faculty: 'Mr. Ravi Ranjan', type: 'theory' },
+                { time: '2:00-5:00', labs: [
+                    { group: 'g1', subject: 'Machine Learning Lab', faculty: 'Mr. Vijay Kumar | IT Lab 1' },
+                    { group: 'g2', subject: 'DBMS Lab', faculty: 'Mr. Bikash Kumar Chaurasia | IT Lab 2' }
+                ]}
+            ]},
+            { day: 'THURSDAY', slots: [
+                { time: '10:00-11:00', subject: 'FLAT (Tutorial - G1)', faculty: 'Mr. Ravi Ranjan', type: 'tutorial', group: 'g1' },
+                { time: '11:00-12:00', subject: 'Computer Organization & Architecture', faculty: 'Ms. Naincy Priya', type: 'theory' },
+                { time: '12:00-1:00', subject: 'Human Resource Development & OB', faculty: 'Dr. Rajeev Ranjan', type: 'theory' },
+                { time: '2:00-5:00', labs: [
+                    { group: 'g1', subject: 'COA Lab', faculty: 'Ms. Naincy Priya | IT Lab 1' },
+                    { group: 'g2', subject: 'DBMS Lab', faculty: 'Mr. Bikash Kumar Chaurasia | IT Lab 2' }
+                ]}
+            ]},
+            { day: 'FRIDAY', slots: [
+                { time: '10:00-11:00', subject: '-', faculty: '', type: 'free' },
+                { time: '11:00-12:00', subject: 'Database Management System', faculty: 'Mr. Bikash Kumar Chaurasia', type: 'theory' },
+                { time: '12:00-1:00', subject: 'Machine Learning', faculty: 'Mr. Vijay Kumar', type: 'theory' },
+                { time: '2:00-5:00', labs: [
+                    { group: 'g1', subject: 'DBMS Lab', faculty: 'Mr. Bikash Kumar Chaurasia | IT Lab 2' },
+                    { group: 'g2', subject: 'COA Lab', faculty: 'Ms. Naincy Priya | IT Lab 1' }
+                ]}
+            ]},
+            { day: 'SATURDAY', slots: [
+                { time: '10:00-11:00', subject: 'Computer Organization & Architecture', faculty: 'Ms. Naincy Priya', type: 'theory' },
+                { time: '11:00-12:00', subject: 'Machine Learning', faculty: 'Mr. Vijay Kumar', type: 'theory' },
+                { time: '12:00-1:00', subject: 'FLAT (Tutorial - G2)', faculty: 'Mr. Ravi Ranjan', type: 'tutorial', group: 'g2' },
+                { time: '2:00-5:00', labs: [
+                    { group: 'g1', subject: 'Machine Learning Lab', faculty: 'Mr. Vijay Kumar | IT Lab 2' },
+                    { group: 'g2', subject: 'COA Lab', faculty: 'Ms. Naincy Priya | IT Lab 1' }
+                ]}
+            ]},
+        ];
+
+        const desktopTbody = document.querySelector('#desktop-timetable tbody');
+        const mobileContainer = document.getElementById('mobile-timetable');
+        
+        function renderContent(item) {
+            if (item.type === 'free') return '<div class="text-slate-400">-</div>';
+
+            let content = '';
+            const dataGroup = item.group ? `data-group="${item.group}"` : '';
+            const baseClasses = 'p-3 rounded-md transition-opacity duration-300';
+            
+            let typeClasses = '';
+            if (item.type === 'tutorial') typeClasses = 'bg-yellow-100 border-l-4 border-yellow-500';
+            
+            if (item.labs) {
+                content = item.labs.map(lab => `
+                    <div data-group="${lab.group}" class="p-3 rounded-md transition-opacity duration-300 mb-2 last:mb-0 ${lab.group === 'g1' ? 'bg-blue-100 border-l-4 border-blue-500' : 'bg-green-100 border-l-4 border-green-500'}">
+                        <div class="font-semibold text-slate-800">${lab.subject}</div>
+                        <div class="text-xs text-slate-600">${lab.faculty}</div>
+                    </div>
+                `).join('');
+            } else {
+                 content = `<div ${dataGroup} class="${baseClasses} ${typeClasses}">
+                    <div class="font-semibold text-slate-800">${item.subject}</div>
+                    <div class="text-xs text-slate-600">${item.faculty}</div>
+                </div>`;
+            }
+            return content;
+        }
+
+        // --- RENDER TIMETABLES ---
+        let lunchAdded = false;
+        scheduleData.forEach(dayData => {
+            // DESKTOP
+            const tr = document.createElement('tr');
+            tr.className = 'border-b border-slate-200';
+            tr.innerHTML = `<th class="p-3 bg-slate-100 text-slate-700 font-medium text-center">${dayData.day}</th>`;
+            
+            const timeSlots = ['10:00-11:00', '11:00-12:00', '12:00-1:00', '2:00-5:00'];
+            timeSlots.forEach((time, index) => {
+                const item = dayData.slots.find(s => s.time === time);
+                const colspan = time === '2:00-5:00' ? 'colspan="1"' : '';
+                tr.innerHTML += `<td class="p-2 align-top" ${colspan}>${renderContent(item)}</td>`;
+            });
+
+            if (!lunchAdded) {
+                const lunchCell = document.createElement('td');
+                lunchCell.rowSpan = 6;
+                lunchCell.className = "text-center font-bold text-orange-700 bg-orange-100 p-2 [writing-mode:vertical-rl] transform rotate-180";
+                lunchCell.textContent = "LUNCH";
+                tr.insertBefore(lunchCell, tr.children[4]);
+                lunchAdded = true;
+            }
+            desktopTbody.appendChild(tr);
+
+            // MOBILE
+            const details = document.createElement('details');
+            details.className = 'border border-slate-200 rounded-lg';
+            details.innerHTML = `
+                <summary class="flex justify-between items-center p-4 bg-slate-100 font-semibold cursor-pointer list-none">
+                    ${dayData.day}
+                    <svg class="w-4 h-4 transition-transform duration-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </summary>
+                <div class="p-4 space-y-4 border-t border-slate-200">
+                    ${dayData.slots.map(slot => `
+                        <div data-time="${slot.time}">
+                            <div class="text-sm font-semibold text-purple-700 mb-1">${slot.time}</div>
+                            ${renderContent(slot)}
+                        </div>
+                    `).join('')}
+                    <div>
+                        <div class="text-sm font-semibold text-purple-700 mb-1">1:00-2:00</div>
+                        <div class="p-3 rounded-md bg-orange-100 text-orange-700 font-semibold">LUNCH</div>
+                    </div>
+                </div>
+            `;
+            mobileContainer.appendChild(details);
+        });
+
+        // --- EVENT LISTENERS & LOGIC ---
+        const groupFilters = document.querySelectorAll('input[name="group"]');
+        function filterTimetable() {
+            const selectedGroup = document.querySelector('input[name="group"]:checked').value;
+            document.querySelectorAll('[data-group]').forEach(el => {
+                const isVisible = selectedGroup === 'all' || el.dataset.group === selectedGroup;
+                el.classList.toggle('opacity-25', !isVisible);
+                el.classList.toggle('pointer-events-none', !isVisible);
+            });
+        }
+        groupFilters.forEach(filter => filter.addEventListener('change', filterTimetable));
+
+        function updateLiveIndicator() {
+            document.querySelectorAll('.live-indicator').forEach(el => el.classList.remove('live-indicator', 'ring-2', 'ring-yellow-400', 'ring-offset-2', 'rounded-lg'));
+            
+            const now = new Date();
+            // FOR TESTING: const now = new Date("2025-09-26T12:30:00");
+            const dayMap = [null, 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+            const todayStr = dayMap[now.getDay()];
+            if (!todayStr) return;
+
+            let timeSlotStr = '';
+            const hour = now.getHours();
+            if (hour >= 10 && hour < 11) timeSlotStr = '10:00-11:00';
+            else if (hour >= 11 && hour < 12) timeSlotStr = '11:00-12:00';
+            else if (hour >= 12 && hour < 13) timeSlotStr = '12:00-1:00';
+            else if (hour >= 13 && hour < 14) timeSlotStr = '1:00-2:00';
+            else if (hour >= 14 && hour < 17) timeSlotStr = '2:00-5:00';
+            if (!timeSlotStr) return;
+
+            // Highlight Desktop
+            Array.from(desktopTbody.rows).find(row => row.cells[0].textContent === todayStr)?.cells[
+                ['10:00-11:00', '11:00-12:00', '12:00-1:00', '1:00-2:00', '2:00-5:00'].indexOf(timeSlotStr) + 1
+            ]?.classList.add('live-indicator', 'ring-2', 'ring-yellow-400');
+
+            // Highlight Mobile & Open Card
+            Array.from(mobileContainer.children).forEach(details => {
+                const summary = details.querySelector('summary');
+                if (summary.textContent.trim() === todayStr) {
+                    details.open = true;
+                    details.querySelector(`[data-time="${timeSlotStr}"] > div:last-child`)?.classList.add('live-indicator', 'ring-2', 'ring-yellow-400', 'ring-offset-2');
+                }
+            });
+        }
+        
+        filterTimetable();
+        updateLiveIndicator();
+        setInterval(updateLiveIndicator, 60000);
+    });
+    </script>
+</body>
+</html>
